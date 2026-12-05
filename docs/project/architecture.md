@@ -42,7 +42,7 @@ Component → Composable → Store → Service
 
 * Keep complex logic in services so it stays testable without Vue; stores hold state and delegate.
 * Use `@/*` path aliases for internal imports instead of relative paths.
-* Key directories: `src/core/models/` (domain models, error classes in `errors/`), `src/core/algorithm/` (xBR, Nearest Neighbor), `src/core/guards/` (type guards and validation), `src/core/config/` (i18n JSON, color themes and registries), `src/core/infrastructure/` (storage, environment, browser wrappers), `src/core/utils/` (DOM/Canvas/file helpers), `src/constants/` (app-wide constants), `src/plugins/` (Vue plugins), `src/types/` and `src/core/types/` (shared vs core-only types), `tests/unit/` (tests mirroring `src/`).
+* Key directories: `src/core/models/` (domain models, error classes in `errors/`), `src/core/algorithm/` (xBR, cleanEdge, Nearest Neighbor), `src/core/guards/` (type guards and validation), `src/core/config/` (i18n JSON, color themes and registries), `src/core/infrastructure/` (storage, environment, browser wrappers), `src/core/utils/` (DOM/Canvas/file helpers), `src/constants/` (app-wide constants), `src/plugins/` (Vue plugins), `src/types/` and `src/core/types/` (shared vs core-only types), `tests/unit/` (tests mirroring `src/`).
 
 ## Gotchas
 

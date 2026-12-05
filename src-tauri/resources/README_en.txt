@@ -4,7 +4,7 @@ Pixel Scaler - A Pixel Art Upscaling Tool
 Overview
 --------
 Pixel Scaler is a tool that upscales pixel art with high quality.  
-It uses the xBR algorithm to convert pixel art into a smooth, illustration-like style.
+It offers three modes: Smooth (xBR) for a smooth, illustration-like style, Sharp (cleanEdge) for crisp edges, and Simple (Nearest Neighbor) for blocky pixels.
 
 Supported formats:
 - gif / jpeg / png
@@ -25,7 +25,7 @@ Tips
 ----
 - Best results are achieved by using original-size pixel art.
 - Low-resolution illustrations (non-pixel art) will not upscale cleanly.
-- Setting the scale to 100% applies anti-aliasing to the image.
+- In Smooth mode, setting the scale to 100% applies anti-aliasing to the image.
 - If the "Pixel Size" does not match the actual size in the image, conversion may fail.
 
 License and Copyright
@@ -35,6 +35,8 @@ You may use the converted images freely for personal or commercial purposes with
 Used Library:
 - xBRjs (c) 2020 Josep del Rio  
   https://github.com/joseprio/xBRjs
+- cleanEdge Copyright (c) 2022 torcado (MIT)  
+  https://gist.github.com/torcado194/e2794f5a4b22049ac0a41f972d14c329
 
 Download
 --------

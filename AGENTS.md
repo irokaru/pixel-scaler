@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Pixel Scaler — A client-side pixel art upscaling PWA/Tauri app using xBR and Nearest Neighbor algorithms. All processing runs offline for user privacy.
+Pixel Scaler — A client-side pixel art upscaling PWA/Tauri app using xBR, cleanEdge, and Nearest Neighbor algorithms. All processing runs offline for user privacy.
 
 ## Tech Stack
 

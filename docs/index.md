@@ -4,8 +4,8 @@ okf_version: "0.2"
 
 # PiXel ScaLer Knowledge Bundle
 
-* [Pixel Scaling Algorithms](algorithms/scaling-guide.md) - xBR vs Nearest vs GIF, trade-offs and gotchas
-* [Scale Parameters & Limits](algorithms/scale-parameters.md) - ScaleSizePercent / OriginalPixelSize / XbrMaxPercent limits
+* [Pixel Scaling Algorithms](algorithms/scaling-guide.md) - Smooth/xBR vs Sharp/cleanEdge vs Simple/Nearest, trade-offs and gotchas
+* [Scale Parameters & Limits](algorithms/scale-parameters.md) - ScaleSizePercent / OriginalPixelSize / XbrMaxPercent limits and Sharp scaling
 * [Entry & Convert Lifecycle](lifecycle/entry-convert-lifecycle.md) - input → scaled → download/zip flow
 * [Error Handling Model](lifecycle/error-model.md) - error kinds, flow, recoverable vs fatal semantics
 * [Error Code → i18n Key Catalog](lifecycle/error-code-catalog.md) - every error code mapped to its i18n key

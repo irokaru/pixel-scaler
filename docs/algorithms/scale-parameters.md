@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Scale Parameters & Limits
-description: Lookup table for scale percent, pixel size, and xBR caps.
+description: Lookup table for scale percent, pixel size, xBR caps, and Sharp scaling.
 tags: [algorithms, parameters, limits]
 resource: src/constants/form.ts
 sources:
@@ -9,6 +9,8 @@ sources:
     id: param-constants
   - resource: src/core/algorithm/xBR.ts
     id: xbr-limits
+  - resource: src/core/algorithm/cleanEdge.ts
+    id: cleanedge-limits
 generated:
   by: human:maintainer
   at: 2026-09-07T00:00:00Z
@@ -29,14 +31,17 @@ Scale settings are bounded by constants so the UI, validation, and the xBR pass 
 | Original pixel size (`OriginalPixelSize`) | 1 | 100 | 1 | `src/constants/form.ts` |
 | Single xBR pass cap (`XbrMaxPercent`) | — | 400 | — | `src/core/algorithm/xBR.ts` |
 
-* The effective percent (`originalPixelSize` × requested percent) above 400% is split into multiple xBR passes by `calcScalePercents`; effective percents below 200 normalize to a 2x pass (`normalizeScalePercent`).
+* The effective percent (`originalPixelSize` × requested percent) above 400% is split into multiple xBR passes by `calcScalePercents`; effective percents below 200 normalize to a 2x pass (`normalizeScalePercent`). The 400% cap applies to xBR only — Sharp (cleanEdge) scales to any requested percent in a single pass, within the 64M output cap below.
+* Sharp output width is `Math.max(1, Math.round(inputWidth * scaleSizePercent / 100))` (same for height); internally, the image is first downscaled to `inputWidth / originalPixelSize` and then scaled by the effective percent `originalPixelSize * scaleSizePercent`.
+* Sharp rejects outputs above 64M pixels with `ScaleError("unsupported-scale-size")` as a safety guard against OOM/frozen tabs (no clamping or silent resize).
 * `validateImageSize` requires `width % originalPixelSize == 0` and `height % originalPixelSize == 0`, else a `ScaleError("invalid-image-size")` is thrown.
 
 ## Gotchas
 
-* The Pixel field is 1 for original-size art; for already-enlarged art enter the enlargement factor so the divisibility rule holds.
+* The Pixel field is 1 for original-size art; for already-enlarged art enter the enlargement factor so the divisibility rule holds. For Sharp, the Pixel value also sets the effective scale: the image is pre-downscaled to its original-pixel size, then cleanEdge scales it by `originalPixelSize` × requested percent.
 
 ## References
 
 * `src/constants/form.ts` — `ScaleSizePercent`, `OriginalPixelSize`, `ScaleMode`
 * `src/core/algorithm/xBR.ts` — `XbrMaxPercent`, `calcScalePercents`, `validateImageSize`
+* `src/core/algorithm/cleanEdge.ts` — single-pass scaling (no `XbrMaxPercent` cap), `validateImageSize`

@@ -47,7 +47,7 @@ Serialized errors use the key shape `error.<kind>.<code>` (see `CustomErrorBase.
 
 ## Gotchas
 
-* `invalid-image-size` exists under both `input` and `scale` — the full `error.<kind>.<code>` key disambiguates them.
+* `invalid-image-size` exists under both `input` and `scale` — the full `error.<kind>.<code>` key disambiguates them. The `scale` code is thrown by both xBR and Sharp (cleanEdge) size validation.
 * Gap: no additional codes were found in code beyond the ten listed; if a new error class is added, this table must gain a row.
 
 ## References
