@@ -38,7 +38,7 @@ The app offers three scale modes, dispatched by scale setting (`src/core/service
 ## Gotchas
 
 * xBR and Sharp input dimensions must be multiples of the original pixel size, otherwise conversion throws (`invalid-image-size`); set the Pixel field to match already-enlarged art.
-* Setting scale to 100% in Smooth mode still applies anti-aliasing rather than returning identical pixels (Sharp at 100% is identity).
+* Setting scale to 100% in Smooth mode still applies anti-aliasing rather than returning identical pixels (Sharp at 100% is identity for the scaled pixel buffer; GIF export re-quantizes colors, so the exported file may still differ — see #115).
 * Sharp rejects outputs above 64M pixels with `unsupported-scale-size` as a safety guard; this is separate from the xBR 400% pass cap.
 * The 64M px cap is checked before `validateImageSize`, so a request that is both too large and not a multiple of Pixel reports `unsupported-scale-size`, not `invalid-image-size` (e.g. `101x100`, Pixel `2`, `10000%` trips the cap first).
 * Gap: no frame-count cap for animated GIFs was found in code (Sharp frame outputs are capped at 64M px each; Smooth and Nearest have no output cap), so large or high-frame-count GIFs may still be slow or memory-heavy.
