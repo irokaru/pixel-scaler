@@ -33,19 +33,7 @@ export default defineConfig((configEnvironment) => ({
       },
     }),
     ...(process.env.VITE_PWA_DISABLED === "true" ? [] : [VitePWA(pwaConfig)]),
-    generateLicensePlugin(
-      configEnvironment.mode === "standalone"
-        ? {
-            outputDir: "dist",
-            fileName: "THIRD_PARTY_LICENSES.txt",
-            format: "text",
-          }
-        : {
-            outputDir: "dist",
-            fileName: "THIRD_PARTY_LICENSES.html",
-            format: "html",
-          },
-    ),
+    generateLicensePlugin({ outputDir: "dist" }),
   ],
   define: {
     "import.meta.env.APP_VERSION": JSON.stringify(version),
