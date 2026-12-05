@@ -32,13 +32,13 @@ Scale settings are bounded by constants so the UI, validation, and the xBR pass 
 | Single xBR pass cap (`XbrMaxPercent`) | — | 400 | — | `src/core/algorithm/xBR.ts` |
 
 * The effective percent (`originalPixelSize` × requested percent) above 400% is split into multiple xBR passes by `calcScalePercents`; effective percents below 200 normalize to a 2x pass (`normalizeScalePercent`). The 400% cap applies to xBR only — Sharp (cleanEdge) scales to any requested percent in a single pass, within the 64M output cap below.
-* Sharp output width is `Math.max(1, Math.round(inputWidth * scaleSizePercent / 100))` (same for height); internally, the image is first downscaled to `inputWidth / originalPixelSize` and then scaled by the effective percent `originalPixelSize * scaleSizePercent`.
+* Sharp output width is `Math.max(1, Math.round(inputWidth * scaleSizePercent / 100))` (same for height); the wrapper computes these once and passes them to the kernel, so the 64M px cap guard and the rendered size always agree. Internally, the image is first reduced to `inputWidth / originalPixelSize` by directly sampling the center texel of each Pixel block (no canvas round-trip).
 * Sharp rejects outputs above 64M pixels with `ScaleError("unsupported-scale-size")` as a safety guard against OOM/frozen tabs (no clamping or silent resize).
 * `validateImageSize` requires `width % originalPixelSize == 0` and `height % originalPixelSize == 0`, else a `ScaleError("invalid-image-size")` is thrown.
 
 ## Gotchas
 
-* The Pixel field is 1 for original-size art; for already-enlarged art enter the enlargement factor so the divisibility rule holds. For Sharp, the Pixel value also sets the effective scale: the image is pre-downscaled to its original-pixel size, then cleanEdge scales it by `originalPixelSize` × requested percent.
+* The Pixel field is 1 for original-size art; for already-enlarged art enter the enlargement factor so the divisibility rule holds. For Sharp, the Pixel value also sets the sampling grid: each original pixel block contributes its center texel to the pre-downscale.
 
 ## References
 

@@ -363,6 +363,26 @@ describe("cleanEdge", () => {
         );
       },
     );
+
+    test("should return the doubled diagonal unchanged at 100% with originalPixelSize 2", async () => {
+      const inputImageData = await createPatternPSImageDataObject(
+        4,
+        4,
+        (x, y) =>
+          Math.floor(x / 2) === Math.floor(y / 2)
+            ? [255, 255, 255, 255]
+            : [0, 0, 0, 255],
+      );
+      inputImageData.originalPixelSize = 2;
+
+      const result = await cleanEdge(inputImageData, 100);
+
+      expect(result.width).toBe(4);
+      expect(result.height).toBe(4);
+      expect([...result.imageData!.data]).toEqual(
+        canonicalBytes(inputImageData.imageData!),
+      );
+    });
   });
 
   describe("rectangular at non-integer scales", () => {
@@ -414,6 +434,40 @@ describe("cleanEdge", () => {
         expectPaletteSubset(inputImageData.imageData!, result.imageData!);
       },
     );
+
+    test("should render exactly the capped dimensions for 30x10 Pixel=2 at 205%", async () => {
+      const inputImageData = await createPatternPSImageDataObject(
+        30,
+        10,
+        (x, y) => ((x + y) % 2 === 0 ? [255, 0, 0, 255] : [0, 255, 0, 255]),
+      );
+      inputImageData.originalPixelSize = 2;
+
+      const result = await cleanEdge(inputImageData, 205);
+
+      // Math.round(30 * 205 / 100) x Math.round(10 * 205 / 100)
+      expect(result.width).toBe(62);
+      expect(result.height).toBe(21);
+      expect(result.imageData!.width).toBe(62);
+      expect(result.imageData!.height).toBe(21);
+    });
+
+    test("should sample the next texel at exact source-pixel boundaries", async () => {
+      const inputImageData = await createPatternPSImageDataObject(22, 1, (x) =>
+        x < 13 ? [255, 0, 0, 255] : [0, 0, 255, 255],
+      );
+
+      const result = await cleanEdge(inputImageData, 250);
+
+      expect(result.width).toBe(55);
+      // Output column 32 maps exactly onto source x=13: (2*32+1)*22 / (2*55).
+      const data = result.imageData!.data;
+      const offset = 32 * 4;
+      expect(data[offset]).toBe(0);
+      expect(data[offset + 1]).toBe(0);
+      expect(data[offset + 2]).toBe(255);
+      expect(data[offset + 3]).toBe(255);
+    });
   });
 
   describe("palette subset", () => {
@@ -527,6 +581,65 @@ describe("cleanEdge", () => {
       // output palette must stay within the canonicalized input palette.
       expectPaletteSubset(inputImageData.imageData!, first.imageData!);
     });
+
+    test("should preserve a low-alpha pixel through the Pixel=2 pre-downscale", async () => {
+      const base = await createMockPSImageDataObject(2, 2);
+      const imageData = new ImageData(2, 2);
+      const colors: RGBA[] = [
+        [255, 0, 0, 255],
+        [0, 255, 0, 255],
+        [0, 0, 255, 255],
+        [17, 33, 65, 1],
+      ];
+      for (const [index, color] of colors.entries()) {
+        imageData.data[index * 4] = color[0];
+        imageData.data[index * 4 + 1] = color[1];
+        imageData.data[index * 4 + 2] = color[2];
+        imageData.data[index * 4 + 3] = color[3];
+      }
+      const inputImageData = withImageData(base, imageData);
+      inputImageData.originalPixelSize = 2;
+
+      const result = await cleanEdge(inputImageData, 200);
+
+      // The block center (1,1) holds the low-alpha pixel; the 1x1 base
+      // renders uniformly, so every output pixel must match it exactly.
+      expect(result.width).toBe(4);
+      expect(result.height).toBe(4);
+      const output = result.imageData!.data;
+      const expected = new Uint8ClampedArray(4 * 4 * 4);
+      for (let pixel = 0; pixel < 4 * 4; pixel++) {
+        expected.set([17, 33, 65, 1], pixel * 4);
+      }
+      expect([...output]).toEqual([...expected]);
+    });
+
+    test.each([1, 2])(
+      "should preserve a uniform low-alpha color with originalPixelSize %i",
+      async (originalPixelSize) => {
+        const base = await createMockPSImageDataObject(2, 2);
+        const imageData = new ImageData(2, 2);
+        for (let index = 0; index < 4; index++) {
+          imageData.data[index * 4] = 17;
+          imageData.data[index * 4 + 1] = 33;
+          imageData.data[index * 4 + 2] = 65;
+          imageData.data[index * 4 + 3] = 1;
+        }
+        const inputImageData = withImageData(base, imageData);
+        inputImageData.originalPixelSize = originalPixelSize;
+
+        const result = await cleanEdge(inputImageData, 200);
+
+        expect(result.width).toBe(4);
+        expect(result.height).toBe(4);
+        const output = result.imageData!.data;
+        const expected = new Uint8ClampedArray(4 * 4 * 4);
+        for (let pixel = 0; pixel < 4 * 4; pixel++) {
+          expected.set([17, 33, 65, 1], pixel * 4);
+        }
+        expect([...output]).toEqual([...expected]);
+      },
+    );
   });
 
   describe("error handling", () => {
@@ -568,6 +681,23 @@ describe("cleanEdge", () => {
         );
 
         const result = cleanEdge(inputImageData, 200);
+        await expect(result).rejects.toThrow(ScaleError);
+        await expect(result).rejects.toThrow("invalid-image-size");
+      },
+    );
+
+    test.each([100, 200])(
+      "should throw ScaleError with invalid-image-size when imageData is null at %i%%",
+      async (scaleSizePercent) => {
+        const inputImageData = await createMockPSImageDataObject(
+          4,
+          4,
+          1,
+          "pixelart",
+        );
+        inputImageData.imageData = null;
+
+        const result = cleanEdge(inputImageData, scaleSizePercent);
         await expect(result).rejects.toThrow(ScaleError);
         await expect(result).rejects.toThrow("invalid-image-size");
       },
@@ -658,6 +788,29 @@ describe("cleanEdge", () => {
 
       expect(result.width).toBe(512);
       expect(result.height).toBe(512);
+    });
+
+    // Precedence: the 64M output cap is checked before validateImageSize.
+    test("should reject an over-cap source with unsupported-scale-size even when not a multiple of Pixel", async () => {
+      const inputImageData = await createMockPSImageDataObject(
+        101,
+        100,
+        2,
+        "pixelart",
+      );
+
+      const result = cleanEdge(inputImageData, 10_000);
+      await expect(result).rejects.toThrow(ScaleError);
+      let caught: unknown;
+      try {
+        await result;
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(ScaleError);
+      expect((caught as ScaleError<"unsupported-scale-size">).code).toBe(
+        "unsupported-scale-size",
+      );
     });
   });
 

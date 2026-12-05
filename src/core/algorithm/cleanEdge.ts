@@ -46,9 +46,9 @@ units with EPS rescaled accordingly; `higher()` compares squared RGB
 distances to white (order-equivalent); `similar()` is exact RGBA equality.
 */
 
+import { validateImageSize } from "@/core/algorithm/validateImageSize";
 import { ScaleError } from "@/core/models/errors/ScaleError";
 import { createPSImageDataFromImageData } from "@/core/models/InputImageData";
-import { resizeImageData } from "@/core/utils/imageUtilities";
 import type { PSImageDataObject } from "@/types/convert";
 
 // shortcut: 64M output-pixel guard (~512MB peak at 8B/px); revisit if a Worker or streaming path lands.
@@ -71,16 +71,17 @@ export const cleanEdge = async (
     throw new ScaleError("unsupported-scale-size", { scaleSizePercent });
   }
   // Order: percent validation, then output cap, then image-size validation.
-  // The effective scale cancels out for originalPixelSize > 1, so the direct rule matches the rendered size.
-  const cappedWidth = Math.max(
+  // The cap dimensions are the rendered dimensions (passed to the kernel below),
+  // so the guard matches the allocated output exactly.
+  const outW = Math.max(
     1,
     Math.round((inputImageData.width * scaleSizePercent) / 100),
   );
-  const cappedHeight = Math.max(
+  const outH = Math.max(
     1,
     Math.round((inputImageData.height * scaleSizePercent) / 100),
   );
-  if (cappedWidth * cappedHeight > MAX_OUTPUT_PIXELS) {
+  if (outW * outH > MAX_OUTPUT_PIXELS) {
     throw new ScaleError("unsupported-scale-size", { scaleSizePercent });
   }
   if (!validateImageSize(inputImageData)) {
@@ -90,42 +91,66 @@ export const cleanEdge = async (
     });
   }
 
+  // Scaled entries discard pixel data to free memory, so imageData can be null.
+  const source = inputImageData.imageData;
+  if (!source) {
+    throw new ScaleError("invalid-image-size", {
+      filename: inputImageData.data.name,
+      originalPixelSize: inputImageData.originalPixelSize,
+    });
+  }
+
+  if (scaleSizePercent === 100) {
+    const bytes = new Uint8ClampedArray(source.data);
+    for (let index = 0; index < bytes.length; index += 4) {
+      if (bytes[index + 3] !== 0) continue;
+      bytes[index] = 0;
+      bytes[index + 1] = 0;
+      bytes[index + 2] = 0;
+    }
+    return createPSImageDataFromImageData(
+      new ImageData(bytes, source.width, source.height),
+      inputImageData,
+    );
+  }
+
   const originalPixelSize = inputImageData.originalPixelSize;
-  // NOTE: Sharp uses nearest-neighbor (smoothing off) for the pre-downscale, unlike xBR's smoothing-on downscale, to preserve the palette.
+  // NOTE: the pre-downscale is a direct center-sample per pixel block, not a
+  // canvas resize, so low-alpha RGB survives without premultiplied rounding.
   const baseImageData =
     originalPixelSize > 1
-      ? await resizeImageData(
-          // inputImageStore entries always have imageData set; null only occurs on scaled entries
-          inputImageData.imageData!,
-          inputImageData.width / originalPixelSize,
-          inputImageData.height / originalPixelSize,
-          false,
-        )
-      : // inputImageStore entries always have imageData set; null only occurs on scaled entries
-        inputImageData.imageData!;
+      ? downscaleToPixelSize(source, originalPixelSize)
+      : source;
 
   const uArray = new Uint32Array(
     baseImageData.data.buffer,
     baseImageData.data.byteOffset,
     baseImageData.data.byteLength / Uint32Array.BYTES_PER_ELEMENT,
   );
+  if (uArray.length !== baseImageData.width * baseImageData.height) {
+    throw new ScaleError("invalid-image-size", {
+      filename: inputImageData.data.name,
+      originalPixelSize: inputImageData.originalPixelSize,
+    });
+  }
 
-  const scale = scaleSizePercent / 100;
-  // The downscaled base covers the full input, so scaling it by originalPixelSize * scale lands on the input-relative dimensions.
   const { data, width, height } = applyCleanEdge(
     uArray,
     baseImageData.width,
     baseImageData.height,
-    originalPixelSize > 1 ? originalPixelSize * scale : scale,
+    outW,
+    outH,
+    scaleSizePercent,
   );
 
-  const byteArray = new Uint8ClampedArray(data.length * 4);
-  const uint32View = new Uint32Array(
-    byteArray.buffer,
-    byteArray.byteOffset,
-    byteArray.byteLength / Uint32Array.BYTES_PER_ELEMENT,
+  // NOTE: byte view over the kernel's buffer instead of a copy; the cast is
+  // safe because `data` is a regular ArrayBuffer freshly allocated by the
+  // kernel for this call, never shared and never reused after return.
+  const byteArray = new Uint8ClampedArray(
+    data.buffer as ArrayBuffer,
+    data.byteOffset,
+    data.byteLength,
   );
-  uint32View.set(data);
   const scaledImageData = new ImageData(byteArray, width, height);
   return createPSImageDataFromImageData(scaledImageData, inputImageData);
 };
@@ -549,17 +574,47 @@ const texel = (
   return src[y * w + x];
 };
 
+// Samples the input down to its original-pixel size without a canvas round-trip.
+// Each base pixel copies the full 32-bit RGBA value of the source texel at the
+// center of its block, so low-alpha colors survive unblended.
+const downscaleToPixelSize = (
+  imageData: ImageData,
+  originalPixelSize: number,
+): ImageData => {
+  const baseWidth = imageData.width / originalPixelSize;
+  const baseHeight = imageData.height / originalPixelSize;
+  const src = new Uint32Array(
+    imageData.data.buffer,
+    imageData.data.byteOffset,
+    imageData.data.byteLength / Uint32Array.BYTES_PER_ELEMENT,
+  );
+  const bytes = new Uint8ClampedArray(baseWidth * baseHeight * 4);
+  const out = new Uint32Array(
+    bytes.buffer,
+    bytes.byteOffset,
+    bytes.byteLength / Uint32Array.BYTES_PER_ELEMENT,
+  );
+  const center = Math.floor(originalPixelSize / 2);
+  for (let y = 0; y < baseHeight; y++) {
+    const sy = Math.min(imageData.height - 1, y * originalPixelSize + center);
+    for (let x = 0; x < baseWidth; x++) {
+      const sx = Math.min(imageData.width - 1, x * originalPixelSize + center);
+      out[y * baseWidth + x] = src[sy * imageData.width + sx]!;
+    }
+  }
+  return new ImageData(bytes, baseWidth, baseHeight);
+};
+
 const applyCleanEdge = (
   src: Uint32Array,
   width: number,
   height: number,
-  scale: number,
+  outW: number,
+  outH: number,
+  scaleSizePercent: number,
 ): CleanEdgeResult => {
-  if (!(width > 0 && height > 0) || !(scale > 0)) {
-    throw new Error("cleanEdge: width, height and scale must be positive");
-  }
-  if (src.length !== width * height) {
-    throw new Error("cleanEdge: src.length must equal width * height");
+  if (!(width > 0 && height > 0) || !(outW > 0 && outH > 0)) {
+    throw new ScaleError("unsupported-scale-size", { scaleSizePercent });
   }
 
   // premultiplyAlpha:1 equivalent. Do not mutate the caller's buffer.
@@ -568,23 +623,22 @@ const applyCleanEdge = (
     if (input[index] >>> 24 === 0) input[index] = 0;
   }
 
-  const outW = Math.max(1, Math.round(width * scale));
-  const outH = Math.max(1, Math.round(height * scale));
   const out = new Uint32Array(outW * outH);
 
   for (let oy = 0; oy < outH; oy++) {
-    // shader: px = fragCoord / iResolution * size (float32), size = source size.
-    // Shipped mapping is floor-based (demo/Godot): an exact source-pixel
-    // boundary belongs to the next texel.
-    const sy = Math.fround(Math.fround((oy + 0.5) / outH) * height);
-    const iy = Math.floor(sy);
-    const ly = sy - iy;
+    // Exact integer form of the output-center mapping s = (oy + 0.5) / outH * height.
+    // An exact source-pixel boundary belongs to the next texel (floor mapping).
+    const numY = (2 * oy + 1) * height;
+    const denY = 2 * outH;
+    const iy = Math.min(height - 1, Math.max(0, Math.floor(numY / denY)));
+    const ly = (numY - iy * denY) / denY;
     const pdy = Math.round(ly) * 2 - 1;
 
     for (let ox = 0; ox < outW; ox++) {
-      const sx = Math.fround(Math.fround((ox + 0.5) / outW) * width);
-      const ix = Math.floor(sx);
-      const lx = sx - ix;
+      const numX = (2 * ox + 1) * width;
+      const denX = 2 * outW;
+      const ix = Math.min(width - 1, Math.max(0, Math.floor(numX / denX)));
+      const lx = (numX - ix * denX) / denX;
       const pdx = Math.round(lx) * 2 - 1;
 
       const uub = texel(input, width, height, ix - pdx, iy - 2 * pdy);
@@ -698,16 +752,3 @@ const applyCleanEdge = (
 };
 
 /* eslint-enable unicorn/consistent-boolean-name, unicorn/name-replacements, unicorn/no-constant-zero-expression, unicorn/no-useless-else, unicorn/no-zero-fractions, unicorn/prefer-modern-math-apis, unicorn/prefer-simplified-conditions, unicorn/prefer-ternary, no-useless-assignment */
-
-/**
-Validates if the dimensions of the input image are multiples of the original pixel size.
-
-@param inputImageData - The input image data containing width, height, and original pixel size.
-@returns `true` if both the width and height of the image are multiples of the original pixel size, otherwise `false`.
-*/
-const validateImageSize = (inputImageData: PSImageDataObject) => {
-  const widthModule = inputImageData.width % inputImageData.originalPixelSize;
-  const heightModule = inputImageData.height % inputImageData.originalPixelSize;
-
-  return widthModule === 0 && heightModule === 0;
-};
