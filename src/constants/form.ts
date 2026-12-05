@@ -8,12 +8,14 @@ import { FontAwesomeIcons } from "./icon";
 
 export const ScaleMode = {
   Smooth: "smooth",
+  Sharp: "sharp",
   Nearest: "nearest",
 } as const satisfies Record<string, ScaleModeType>;
 
 // NOTE: label is i18n key
 export const ScaleModes = [
   { label: "form.scale-modes.smooth", value: ScaleMode.Smooth },
+  { label: "form.scale-modes.sharp", value: ScaleMode.Sharp },
   { label: "form.scale-modes.nearest", value: ScaleMode.Nearest },
 ] as const satisfies {
   label: string;

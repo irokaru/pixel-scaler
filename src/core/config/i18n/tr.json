@@ -12,6 +12,7 @@
     "scale-mode": "Ölçekleme Modu",
     "scale-modes": {
       "smooth": "Pürüzsüz",
+      "sharp": "Keskin",
       "nearest": "Basit"
     },
     "scale-size-percent": "Büyütme (%)",
@@ -38,7 +39,7 @@
     "download": "İndir"
   },
 
-  "ogp-description": "Piksel sanatını illüstrasyon tarzında büyüten bir web uygulaması.",
+  "ogp-description": "Piksel sanatını pürüzsüz, keskin veya basit stillerde büyüten bir uygulama.",
 
   "error": {
     "heading": "Bir hata oluştu ({count})",
@@ -65,7 +66,7 @@
   "what-is": {
     "heading": "Bu nedir?",
     "steps": [
-      "PiXel BoyUtlaNdırIcı, <a href=\"https://github.com/joseprio/xBRjs\" target=\"_blank\">xBRjs</a> kullanarak piksel sanatını illüstrasyon tarzında büyütebilen bir araçtır.",
+      "Piksel sanatını büyüten bir araçtır. Pürüzsüz mod illüstrasyon görünümü için <a href=\"https://github.com/joseprio/xBRjs\" target=\"_blank\">xBRjs</a> kullanır, keskin mod yeni renk eklemeden köşegen kenarları temizlemek için <a href=\"https://torcado.com/cleanEdge/\" target=\"_blank\">cleanEdge</a> kullanır, basit mod ise pikselleri blok görünümünde tutar.",
       "Dönüştürülmüş piksel sanatını, vicdanınızın elverdiği ölçüde kişisel veya ticari amaçlarla kullanabilirsiniz."
     ]
   },
@@ -77,7 +78,7 @@
       "Büyütme yüzdesini (100%–10000%) girin",
       "Orijinal boyuttaki resim için \"piksel\" alanına 1 yazın; önceden büyütülmüş resim için uygun değeri girin",
       "\"Dönüştür\" düğmesine tıklayın",
-      "Büyütülmüş, illüstrasyon tarzında bir resim oluşacaktır",
+      "Büyütülmüş bir görsel görünecek",
       "Resmin altındaki indirme simgesine veya ZIP düğmesine tıklayarak kaydedin",
       "İşlem tamam!"
     ]
@@ -88,7 +89,7 @@
     "steps": [
       "Orijinal boyutundaki piksel resimler en iyi sonucu verir",
       "Piksel olmayan resimler kötü sonuç verebilir",
-      "%100 büyütme ile yumuşatma efekti ekleyebilirsiniz",
+      "Pürüzsüz modda %100 büyütme ile yumuşatma efekti ekleyebilirsiniz",
       "Girilen piksel boyutu, resmin gerçek boyutuyla eşleşmiyorsa dönüşüm başarısız olabilir"
     ]
   },

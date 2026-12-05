@@ -1,5 +1,5 @@
 import { ScaleMode } from "@/constants/form";
-import { nearestNeighbor, xBR } from "@/core/algorithm";
+import { cleanEdge, nearestNeighbor, xBR } from "@/core/algorithm";
 import { InputError } from "@/core/models/errors/InputError";
 import type { GifFrame } from "@/core/types/gif";
 import { readFileAsDataUrl } from "@/core/utils/fileUtilities";
@@ -23,6 +23,7 @@ Get the scale method based on the scale mode
 export const getScaleMethod = (mode: ScaleModeType): ScaleMethod => {
   const scaleMethods: Record<ScaleModeType, ScaleMethod> = {
     [ScaleMode.Smooth]: xBR,
+    [ScaleMode.Sharp]: cleanEdge,
     [ScaleMode.Nearest]: nearestNeighbor,
   };
   return scaleMethods[mode];

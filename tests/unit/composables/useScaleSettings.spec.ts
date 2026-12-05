@@ -1,6 +1,7 @@
 import useScaleSettings from "@/composables/useScaleSettings";
 import {
   OriginalPixelSize,
+  ScaleMode,
   ScaleModes,
   ScaleSizePercent,
 } from "@/constants/form";
@@ -14,6 +15,7 @@ describe("useScaleSettings", () => {
   test("should initialize scaleMode with the first value in ScaleModes", () => {
     const { scaleMode } = useScaleSettings();
     expect(scaleMode.value).toBe(ScaleModes[0].value);
+    expect(scaleMode.value).toBe(ScaleMode.Smooth);
   });
 
   test("should initialize scaleSizePercent with the default value", () => {

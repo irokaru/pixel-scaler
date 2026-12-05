@@ -12,6 +12,7 @@
     "scale-mode": "Mode",
     "scale-modes": {
       "smooth": "Smooth",
+      "sharp": "Sharp",
       "nearest": "Simple"
     },
     "scale-size-percent": "Scale (%)",
@@ -50,7 +51,7 @@
     "path-does-not-exist": "The selected directory does not exist"
   },
 
-  "ogp-description": "An app that resizes pixel art into an illustration-like style.",
+  "ogp-description": "An app that upscales pixel art in Smooth, Sharp, or Simple styles.",
 
   "error": {
     "heading": "An error occurred ({count})",
@@ -77,7 +78,7 @@
   "what-is": {
     "heading": "What is this",
     "steps": [
-      "This is a scaling app using <a href=\"https://github.com/joseprio/xBRjs\" target=\"_blank\">xBRjs</a>. It allows you to easily convert pixel art into an illustration-like style.",
+      "This is a pixel-art upscaling app. Smooth mode uses <a href=\"https://github.com/joseprio/xBRjs\" target=\"_blank\">xBRjs</a> for an illustration-like look, Sharp mode uses <a href=\"https://torcado.com/cleanEdge/\" target=\"_blank\">cleanEdge</a> to clean up diagonal edges without adding new colors, and Simple mode keeps the pixels blocky.",
       "You may use the converted images freely for personal or commercial purposes within reasonable bounds."
     ]
   },
@@ -89,7 +90,7 @@
       "Set the scale percentage (100%–10000%) in the input field.",
       "If scaling original pixel art, set \"Pixel\" to 1. If scaling already enlarged art, enter the corresponding scale number.",
       "Click the Convert button.",
-      "An enlarged, illustration-style image will appear.",
+      "An enlarged image will appear.",
       "Click the Download or ZIP Download button under the image to save it.",
       "Happiness!"
     ]
@@ -100,7 +101,7 @@
     "steps": [
       "You'll get the best result by converting original-size pixel art.",
       "Low-resolution illustrations (not pixel art) won’t upscale cleanly.",
-      "Setting the scale to 100% applies anti-aliasing to pixel art.",
+      "In Smooth mode, setting the scale to 100% applies anti-aliasing to pixel art.",
       "Conversion may fail if the specified pixel size does not match the actual pixel size in the image."
     ]
   },

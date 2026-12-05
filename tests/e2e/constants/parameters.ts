@@ -23,6 +23,16 @@ export const ConvertOptionsList = [
   {
     scaleSizePercent: 300,
     originalPixelSize: OriginalPixelSize.Default,
+    scaleMode: ScaleMode.Sharp,
+  },
+  {
+    scaleSizePercent: ScaleSizePercent.Default,
+    originalPixelSize: 2,
+    scaleMode: ScaleMode.Sharp,
+  },
+  {
+    scaleSizePercent: 300,
+    originalPixelSize: OriginalPixelSize.Default,
     scaleMode: ScaleMode.Nearest,
   },
   {
