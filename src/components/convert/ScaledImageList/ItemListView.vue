@@ -61,7 +61,9 @@ const downloadButtonProperties = computed(() => {
 
       <div class="scaled-image-list-item__info__type">
         <FontAwesomeIcon :icon="FontAwesomeIcons['fa-terminal']" />
-        <span> {{ scaledImage.settings.scaleMode }}</span>
+        <span>
+          {{ $t(`form.scale-modes.${scaledImage.settings.scaleMode}`) }}</span
+        >
       </div>
     </div>
     <div class="scaled-image-list-item__buttons">
