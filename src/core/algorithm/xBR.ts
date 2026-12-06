@@ -1,5 +1,6 @@
 import { xbr2x, xbr3x, xbr4x } from "xbr-js/dist/xBRjs.esm.js";
 
+import { validateImageSize } from "@/core/algorithm/validateImageSize";
 import { ScaleError } from "@/core/models/errors/ScaleError";
 import { createPSImageDataFromImageData } from "@/core/models/InputImageData";
 import { resizeImageData } from "@/core/utils/imageUtilities";
@@ -177,17 +178,4 @@ const calcScalePercents = (scaleSizePercent: number, max = XbrMaxPercent) => {
   }
 
   return scaleSizePercents.map((per) => per * 100);
-};
-
-/**
-Validates if the dimensions of the input image are multiples of the original pixel size.
-
-@param inputImageData - The input image data containing width, height, and original pixel size.
-@returns `true` if both the width and height of the image are multiples of the original pixel size, otherwise `false`.
-*/
-const validateImageSize = (inputImageData: PSImageDataObject) => {
-  const widthModule = inputImageData.width % inputImageData.originalPixelSize;
-  const heightModule = inputImageData.height % inputImageData.originalPixelSize;
-
-  return widthModule === 0 && heightModule === 0;
 };

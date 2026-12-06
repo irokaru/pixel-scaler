@@ -12,6 +12,7 @@
     "scale-mode": "modo",
     "scale-modes": {
       "smooth": "suave",
+      "sharp": "nítido",
       "nearest": "simple"
     },
     "scale-size-percent": "escala (%)",
@@ -50,7 +51,7 @@
     "path-does-not-exist": "la carpeta seleccionada no existe"
   },
 
-  "ogp-description": "Una aplicación web que convierte pixel art en estilo ilustración.",
+  "ogp-description": "Una app que amplía pixel art con los estilos suave, nítido o simple.",
 
   "error": {
     "heading": "Ha ocurrido un error ({count})",
@@ -77,7 +78,7 @@
   "what-is": {
     "heading": "¿Qué es esto?",
     "steps": [
-      "PiXel ScaLer es una herramienta de ampliación de imágenes que utiliza <a href=\"https://github.com/joseprio/xBRjs\" target=\"_blank\">xBRjs</a> para convertir pixel art en estilo ilustración.",
+      "Es una herramienta para ampliar pixel art. El modo suave usa <a href=\"https://github.com/joseprio/xBRjs\" target=\"_blank\">xBRjs</a> para dar un aspecto de ilustración, el modo nítido usa <a href=\"https://torcado.com/cleanEdge/\" target=\"_blank\">cleanEdge</a> para limpiar los bordes diagonales sin añadir colores nuevos, y el modo simple mantiene los píxeles en bloques.",
       "Puedes usar las imágenes convertidas con fines personales o comerciales, dentro de un uso razonable."
     ]
   },
@@ -89,7 +90,7 @@
       "Establece el porcentaje de escala (100%–10000%)",
       "Si amplías un pixel art original, establece \"píxel\" en 1; si amplías una imagen ya escalada, usa el valor correspondiente",
       "Haz clic en el botón \"convertir\"",
-      "Se mostrará la imagen convertida con estilo ilustración",
+      "Aparecerá una imagen ampliada.",
       "Haz clic en el botón \"descargar\" o \"ZIP\" debajo de la imagen para guardarla",
       "¡Disfruta!"
     ]
@@ -100,7 +101,7 @@
     "steps": [
       "El mejor resultado se obtiene usando imágenes de pixel art en su tamaño original",
       "Las imágenes que no son pixel art podrían no escalarse correctamente",
-      "Usa una escala del 100% para suavizar los bordes del pixel art",
+      "En el modo suave, usa una escala del 100% para suavizar los bordes del pixel art",
       "Si el tamaño de píxel no coincide con el real de la imagen, la conversión puede fallar"
     ]
   },

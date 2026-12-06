@@ -24,6 +24,11 @@ describe("convertService", () => {
       const method = getScaleMethod(ScaleMode.Nearest);
       expect(method).toBe(algorithm.nearestNeighbor);
     });
+
+    test("returns cleanEdge for Sharp mode", () => {
+      const method = getScaleMethod(ScaleMode.Sharp);
+      expect(method).toBe(algorithm.cleanEdge);
+    });
   });
 
   describe("convertImage", () => {
@@ -58,6 +63,21 @@ describe("convertService", () => {
       const result = await convertImage(entry);
 
       expect(nearestMock).toHaveBeenCalledWith(entry.image, 300);
+      expect(result.status).toBe("scaled");
+    });
+
+    test("converts image with cleanEdge method", async () => {
+      const cleanEdgeMock = vi
+        .spyOn(algorithm, "cleanEdge")
+        .mockResolvedValue(await createPSImageData(new File([], "scaled.png")));
+
+      const entry = await dummyImageEntry({
+        settings: { scaleSizePercent: 200, scaleMode: ScaleMode.Sharp },
+      });
+
+      const result = await convertImage(entry);
+
+      expect(cleanEdgeMock).toHaveBeenCalledWith(entry.image, 200);
       expect(result.status).toBe("scaled");
     });
 
@@ -101,6 +121,53 @@ describe("convertService", () => {
       expect(xBRMock).toHaveBeenCalledTimes(2);
       expect(result.animated).toBe(true);
       expect(result.status).toBe("scaled");
+    });
+
+    test("converts Sharp animated GIF by processing each frame with cleanEdge", async () => {
+      const scaledImageData = new ImageData(2, 2);
+      const scaledEntry = await createPSImageData(new File([], "scaled.png"));
+      const scaledWithImageData = {
+        ...scaledEntry,
+        imageData: scaledImageData,
+      };
+      const cleanEdgeMock = vi
+        .spyOn(algorithm, "cleanEdge")
+        .mockResolvedValue(scaledWithImageData);
+
+      const frame1ImageData = new ImageData(1, 1);
+      const frame2ImageData = new ImageData(1, 1);
+      const animatedImage: AnimatedGifPSImageDataObject = {
+        uuid: "test-uuid",
+        data: new File([], "animated.gif", { type: "image/gif" }),
+        imageData: frame1ImageData,
+        frames: [
+          { imageData: frame1ImageData, delay: 100 },
+          { imageData: frame2ImageData, delay: 200 },
+        ],
+        width: 1,
+        height: 1,
+        originalPixelSize: 0,
+        url: "data:image/gif;base64,mock",
+        status: "loaded",
+        animated: true,
+      };
+
+      const entry: ImageEntry = {
+        image: animatedImage,
+        settings: { scaleSizePercent: 200, scaleMode: ScaleMode.Sharp },
+        errors: [],
+      };
+
+      const result = await convertImage(entry);
+
+      expect(cleanEdgeMock).toHaveBeenCalledTimes(2);
+      expect(result.animated).toBe(true);
+      expect(result.status).toBe("scaled");
+      expect(result.frames?.map((frame) => frame.delay)).toEqual([100, 200]);
+      expect(result.width).toBe(2);
+      expect(result.height).toBe(2);
+      expect(result.imageData?.width).toBe(2);
+      expect(result.imageData?.height).toBe(2);
     });
 
     test("throws InputError for animated GIF with null frames", async () => {
@@ -207,6 +274,28 @@ describe("convertService", () => {
             data: new File([], "test.png"),
           },
           settings: { scaleSizePercent: 200, scaleMode: ScaleMode.Nearest },
+          errors: [],
+        },
+      ];
+
+      const result = isDuplicateEntry(entry, existingList);
+
+      expect(result).toBe(false);
+    });
+
+    test("returns false for Sharp vs Smooth with otherwise identical settings", async () => {
+      const entry = await dummyImageEntry({
+        image: { data: new File([], "test.png") },
+        settings: { scaleSizePercent: 200, scaleMode: ScaleMode.Sharp },
+      });
+
+      const existingList: ImageEntry[] = [
+        {
+          image: {
+            ...entry.image,
+            data: new File([], "test.png"),
+          },
+          settings: { scaleSizePercent: 200, scaleMode: ScaleMode.Smooth },
           errors: [],
         },
       ];

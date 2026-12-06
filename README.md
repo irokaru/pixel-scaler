@@ -70,3 +70,5 @@ sudo apt install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-
 
 * xBRjs (Copyright 2020 Josep del Rio)
   * https://github.com/joseprio/xBRjs
+* cleanEdge (Copyright (c) 2022 torcado, MIT) — Sharp mode
+  * https://gist.github.com/torcado194/e2794f5a4b22049ac0a41f972d14c329
