@@ -6,7 +6,7 @@ authors = ["irokaru"]
 license = "MIT"
 repository = "https://github.com/irokaru/pixel-scaler"
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.90"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -23,8 +23,10 @@ serde = { version = "1.0", features = ["derive"] }
 log = "0.4"
 tauri = { version = "2.3.1", features = ["devtools"] }
 tauri-plugin-log = "2.0.0-rc"
-tauri-plugin-fs = "2.5.1"
-tauri-plugin-dialog = "2.7.2"
+# Tilde pins keep the minor version aligned with the npm packages
+# (@tauri-apps/plugin-fs 2.7.x, @tauri-apps/plugin-dialog 2.8.x).
+tauri-plugin-fs = "~2.7.1"
+tauri-plugin-dialog = "~2.8.4"
 
 [profile.release]
 strip = true  # Automatically strip symbols from the binary.

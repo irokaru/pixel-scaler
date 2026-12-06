@@ -17,7 +17,7 @@
 ## Development Environment
 
 * bun (>= 1.4.4)
-* rust (>=1.85.0)
+* rust (>=1.90.0)
   * (required for Tauri development)
 
 ## Setup for Development (WSL)
