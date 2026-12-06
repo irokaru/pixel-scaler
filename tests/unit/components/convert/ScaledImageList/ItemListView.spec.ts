@@ -61,7 +61,7 @@ describe("ScaledImageList/ItemListView", () => {
       const texts = wrapper.text();
       expect(texts).toContain("150%");
       expect(texts).toContain("2px");
-      expect(texts).toContain(ScaleMode.Smooth);
+      expect(texts).toContain(`form.scale-modes.${ScaleMode.Smooth}`);
     });
   });
 
