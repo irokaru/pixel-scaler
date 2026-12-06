@@ -237,26 +237,29 @@ export const encodeAsGif = (frames: GifFrame[], filename: string): File => {
   // Exact distinct-color palette: every opaque pixel maps by exact lookup,
   // so close colors are never merged. Multi-frame encodes need the
   // transparent slot for diff frames even when sources are fully opaque.
-  const distinctOpaque = new Map<number, [number, number, number]>();
-  let hasSourceTransparent = false;
-  for (const frame of frames) {
-    const data = frame.imageData.data;
-    for (let index = 0; index < data.length; index += 4) {
-      if (data[index + 3] < 128) {
-        hasSourceTransparent = true;
-        continue;
-      }
-      const key =
-        (data[index] << 16) | (data[index + 1] << 8) | data[index + 2];
-      if (!distinctOpaque.has(key)) {
-        distinctOpaque.set(key, [
-          data[index],
-          data[index + 1],
-          data[index + 2],
-        ]);
+  // Overflow is certain once >256 opaque colors exist, whatever transparency holds.
+  const collectOpaqueColors = (frames: GifFrame[]) => {
+    const colors = new Map<number, [number, number, number]>();
+    let hasTransparent = false;
+    for (const frame of frames) {
+      const data = frame.imageData.data;
+      for (let index = 0; index < data.length; index += 4) {
+        if (data[index + 3] < 128) {
+          hasTransparent = true;
+          continue;
+        }
+        const key =
+          (data[index] << 16) | (data[index + 1] << 8) | data[index + 2];
+        if (!colors.has(key)) {
+          colors.set(key, [data[index], data[index + 1], data[index + 2]]);
+        }
+        if (colors.size > 256) return { colors, hasTransparent };
       }
     }
-  }
+    return { colors, hasTransparent };
+  };
+  const { colors: distinctOpaque, hasTransparent: hasSourceTransparent } =
+    collectOpaqueColors(frames);
   const needsTransparent = hasSourceTransparent || frames.length > 1;
   let exactPalette: number[][] | null = null;
   if (distinctOpaque.size + (needsTransparent ? 1 : 0) <= 256) {
@@ -267,12 +270,12 @@ export const encodeAsGif = (frames: GifFrame[], filename: string): File => {
   }
   const exactIndexByKey = new Map<number, number>();
   if (exactPalette) {
-    distinctOpaque.forEach((_, key) => {
+    for (const key of distinctOpaque.keys()) {
       exactIndexByKey.set(
         key,
         exactIndexByKey.size + (needsTransparent ? 1 : 0),
       );
-    });
+    }
   }
 
   // Overflow fallback: lossy quantize path, only built when the exact
