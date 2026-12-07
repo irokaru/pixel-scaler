@@ -234,28 +234,94 @@ export const encodeAsGif = (frames: GifFrame[], filename: string): File => {
     }
   }
 
-  const maxColors = countUniqueColors(sampledData.slice(0, sampleIndex));
-  const globalPalette = quantize(sampledData.slice(0, sampleIndex), maxColors, {
-    format,
-  });
-
-  // Ensure we have a fully transparent color in the palette if needed
-  let transparentIndex = globalPalette.findIndex((c) => c[3] === 0);
-  if (transparentIndex === -1 && globalPalette.length < 256) {
-    globalPalette.push([0, 0, 0, 0]);
-    transparentIndex = globalPalette.length - 1;
-  } else if (transparentIndex === -1) {
-    globalPalette[255] = [0, 0, 0, 0];
-    transparentIndex = 255;
+  // Exact distinct-color palette: every opaque pixel maps by exact lookup,
+  // so close colors are never merged. Multi-frame encodes need the
+  // transparent slot for diff frames even when sources are fully opaque.
+  // Overflow is certain once >256 opaque colors exist, whatever transparency holds.
+  const collectOpaqueColors = (frames: GifFrame[]) => {
+    const colors = new Map<number, [number, number, number]>();
+    let hasTransparent = false;
+    for (const frame of frames) {
+      const data = frame.imageData.data;
+      for (let index = 0; index < data.length; index += 4) {
+        if (data[index + 3] < 128) {
+          hasTransparent = true;
+          continue;
+        }
+        const key =
+          (data[index] << 16) | (data[index + 1] << 8) | data[index + 2];
+        if (!colors.has(key)) {
+          colors.set(key, [data[index], data[index + 1], data[index + 2]]);
+        }
+        if (colors.size > 256) return { colors, hasTransparent };
+      }
+    }
+    return { colors, hasTransparent };
+  };
+  const { colors: distinctOpaque, hasTransparent: hasSourceTransparent } =
+    collectOpaqueColors(frames);
+  const needsTransparent = hasSourceTransparent || frames.length > 1;
+  let exactPalette: number[][] | null = null;
+  if (distinctOpaque.size + (needsTransparent ? 1 : 0) <= 256) {
+    exactPalette = needsTransparent ? [[0, 0, 0, 0]] : [];
+    for (const [r, g, b] of distinctOpaque.values()) {
+      exactPalette.push([r, g, b, 255]);
+    }
+  }
+  const exactIndexByKey = new Map<number, number>();
+  if (exactPalette) {
+    for (const key of distinctOpaque.keys()) {
+      exactIndexByKey.set(
+        key,
+        exactIndexByKey.size + (needsTransparent ? 1 : 0),
+      );
+    }
   }
 
-  // Force transparent color to be at index 0 to avoid background color issues with dispose 2
-  if (transparentIndex !== 0) {
-    const temporary = globalPalette[0];
-    globalPalette[0] = globalPalette[transparentIndex];
-    globalPalette[transparentIndex] = temporary;
-    transparentIndex = 0;
+  // Overflow fallback: lossy quantize path, only built when the exact
+  // palette cannot hold every distinct color.
+  let globalPalette: number[][] = [];
+  let transparentIndex = 0;
+  if (!exactPalette) {
+    const maxColors = countUniqueColors(sampledData.slice(0, sampleIndex));
+    globalPalette = quantize(sampledData.slice(0, sampleIndex), maxColors, {
+      format,
+    });
+
+    // Ensure we have a fully transparent color in the palette if needed
+    transparentIndex = globalPalette.findIndex((c) => c[3] === 0);
+    if (transparentIndex === -1 && globalPalette.length < 256) {
+      globalPalette.push([0, 0, 0, 0]);
+      transparentIndex = globalPalette.length - 1;
+    } else if (transparentIndex === -1) {
+      globalPalette[255] = [0, 0, 0, 0];
+      transparentIndex = 255;
+    }
+
+    // Force transparent color to be at index 0 to avoid background color issues with dispose 2
+    if (transparentIndex !== 0) {
+      const temporary = globalPalette[0];
+      globalPalette[0] = globalPalette[transparentIndex];
+      globalPalette[transparentIndex] = temporary;
+      transparentIndex = 0;
+    }
   }
+
+  const activePalette: number[][] = exactPalette ?? globalPalette;
+  const toActiveIndices = (data: Uint8ClampedArray): Uint8Array => {
+    if (!exactPalette) return applyPalette(data, globalPalette, format);
+    const out = new Uint8Array(data.length / 4);
+    for (let index = 0, pixel = 0; index < data.length; index += 4, pixel++) {
+      if (data[index + 3] < 128) {
+        out[pixel] = 0;
+      } else {
+        const key =
+          (data[index] << 16) | (data[index + 1] << 8) | data[index + 2];
+        out[pixel] = exactIndexByKey.get(key)!;
+      }
+    }
+    return out;
+  };
 
   for (const [index_, frame] of frames.entries()) {
     const { width, height } = frame.imageData;
@@ -284,11 +350,11 @@ export const encodeAsGif = (frames: GifFrame[], filename: string): File => {
       frameToEncode = new ImageData(data, width, height);
     }
 
-    const index = applyPalette(frameToEncode.data, globalPalette, format);
+    const index = toActiveIndices(frameToEncode.data);
 
     encoder.writeFrame(index, width, height, {
-      ...(index_ === 0 && { palette: globalPalette, repeat: 0 }),
-      transparent: true,
+      ...(index_ === 0 && { palette: activePalette, repeat: 0 }),
+      transparent: exactPalette ? needsTransparent : true,
       transparentIndex,
       delay: frame.delay,
       dispose: info.dispose,

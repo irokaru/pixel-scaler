@@ -140,6 +140,23 @@ describe("decodeGifFrames", () => {
 });
 
 describe("encodeAsGif", () => {
+  const rgbKey = (r: number, g: number, b: number): number =>
+    (r << 16) | (g << 8) | b;
+
+  const collectOpaqueKeys = (
+    frames: { imageData: ImageData }[],
+  ): Set<number> => {
+    const keys = new Set<number>();
+    for (const frame of frames) {
+      const pixels = frame.imageData.data;
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index + 3] < 128) continue;
+        keys.add(rgbKey(pixels[index], pixels[index + 1], pixels[index + 2]));
+      }
+    }
+    return keys;
+  };
+
   const createImageData = (
     width: number,
     height: number,
@@ -192,5 +209,43 @@ describe("encodeAsGif", () => {
     // so 100ms and 200ms must survive the round-trip exactly
     expect(frames[0].delay).toBe(100);
     expect(frames[1].delay).toBe(200);
+  });
+
+  test("keeps close but distinct colors as separate entries after round-trip decode", async () => {
+    const data = new Uint8ClampedArray([96, 0, 0, 255, 100, 0, 0, 255]);
+    const imageData = new ImageData(data, 2, 1);
+    const file = encodeAsGif([{ imageData, delay: 100 }], "close-colors.gif");
+
+    const { frames } = await decodeGifFrames(file);
+    const decodedKeys = collectOpaqueKeys(frames);
+
+    expect(decodedKeys.has(rgbKey(96, 0, 0))).toBe(true);
+    expect(decodedKeys.has(rgbKey(100, 0, 0))).toBe(true);
+  });
+
+  test("round-trips all 256 opaque colors with the palette intact", async () => {
+    const width = 16;
+    const height = 16;
+    const data = new Uint8ClampedArray(width * height * 4);
+    const expectedKeys = new Set<number>();
+    for (let pixel = 0; pixel < width * height; pixel++) {
+      const r = pixel;
+      const g = (pixel * 2) % 256;
+      const b = (pixel * 3) % 256;
+      data[pixel * 4] = r;
+      data[pixel * 4 + 1] = g;
+      data[pixel * 4 + 2] = b;
+      data[pixel * 4 + 3] = 255;
+      expectedKeys.add(rgbKey(r, g, b));
+    }
+    expect(expectedKeys.size).toBe(256);
+    const file = encodeAsGif(
+      [{ imageData: new ImageData(data, width, height), delay: 100 }],
+      "full-palette.gif",
+    );
+
+    const { frames } = await decodeGifFrames(file);
+
+    expect(collectOpaqueKeys(frames)).toEqual(expectedKeys);
   });
 });
