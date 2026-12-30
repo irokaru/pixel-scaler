@@ -3,13 +3,13 @@ type: Playbook
 title: Theme Contribution Playbook
 description: Step-by-step workflow for adding a color theme.
 tags: [contributing, theme, colors]
-resource: src/core/config/colors/index.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/config/colors/index.ts
 sources:
-  - resource: src/core/config/colors/index.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/config/colors/index.ts
     id: color-registry
-  - resource: src/core/services/colorService.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/colorService.ts
     id: color-service
-  - resource: src/core/types/color.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/types/color.ts
     id: color-types
 generated:
   by: human:maintainer

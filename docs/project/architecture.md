@@ -3,13 +3,13 @@ type: Concept
 title: Project Architecture
 description: Layer model, dependency direction, core boundary, and key directories.
 tags: [project, architecture, layers]
-resource: src/core/services/image/convertService.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/image/convertService.ts
 sources:
-  - resource: src/core/services/image/convertService.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/image/convertService.ts
     id: service-example
-  - resource: src/stores/convertStore.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/stores/convertStore.ts
     id: store-example
-  - resource: AGENTS.md
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/AGENTS.md
     id: agent-rules
 generated:
   by: human:maintainer

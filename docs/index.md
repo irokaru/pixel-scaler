@@ -1,5 +1,8 @@
 ---
-okf_version: "0.2"
+okf_version: "0.3"
+title: PiXel ScaLer Knowledge Bundle
+description: Knowledge bundle for PiXel ScaLer algorithms, lifecycle, contributing playbooks, architecture, and engineering conventions.
+license: MIT
 ---
 
 # PiXel ScaLer Knowledge Bundle

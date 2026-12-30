@@ -3,13 +3,13 @@ type: Playbook
 title: i18n Contribution Playbook
 description: Step-by-step workflow for adding a locale.
 tags: [contributing, i18n, locale]
-resource: src/core/config/i18n/index.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/config/i18n/index.ts
 sources:
-  - resource: src/core/config/i18n/index.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/config/i18n/index.ts
     id: i18n-registry
-  - resource: src/plugins/i18n.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/plugins/i18n.ts
     id: i18n-plugin
-  - resource: src/core/services/i18nService.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/i18nService.ts
     id: i18n-service
 generated:
   by: human:maintainer
