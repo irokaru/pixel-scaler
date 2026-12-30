@@ -3,13 +3,13 @@ type: Reference
 title: Scale Parameters & Limits
 description: Lookup table for scale percent, pixel size, xBR caps, and Sharp scaling.
 tags: [algorithms, parameters, limits]
-resource: src/constants/form.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/constants/form.ts
 sources:
-  - resource: src/constants/form.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/constants/form.ts
     id: param-constants
-  - resource: src/core/algorithm/xBR.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/algorithm/xBR.ts
     id: xbr-limits
-  - resource: src/core/algorithm/cleanEdge.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/algorithm/cleanEdge.ts
     id: cleanedge-limits
 generated:
   by: human:maintainer

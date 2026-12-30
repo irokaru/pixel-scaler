@@ -3,13 +3,13 @@ type: Reference
 title: Build Targets & Environment Matrix
 description: Commands and environment flags for PWA, standalone, and Tauri builds.
 tags: [contributing, build, pwa, tauri]
-resource: vite.config.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/vite.config.ts
 sources:
-  - resource: vite.config.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/vite.config.ts
     id: vite-config
-  - resource: vite/config/pwa.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/vite/config/pwa.ts
     id: pwa-config
-  - resource: src-tauri/tauri.conf.json
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src-tauri/tauri.conf.json
     id: tauri-config
 generated:
   by: human:maintainer

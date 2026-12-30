@@ -3,17 +3,17 @@ type: Guide
 title: Pixel Scaling Algorithms
 description: How to choose between xBR Smooth, cleanEdge Sharp, Nearest Neighbor, and animated GIF scaling.
 tags: [algorithms, xbr, cleanedge, nearest-neighbor, gif]
-resource: src/core/algorithm/xBR.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/algorithm/xBR.ts
 sources:
-  - resource: src/core/algorithm/xBR.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/algorithm/xBR.ts
     id: xbr-impl
-  - resource: src/core/algorithm/cleanEdge.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/algorithm/cleanEdge.ts
     id: cleanedge-impl
-  - resource: src/core/algorithm/Nearestneighbor.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/algorithm/Nearestneighbor.ts
     id: nearest-impl
-  - resource: src/core/services/image/convertService.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/image/convertService.ts
     id: convert-dispatch
-  - resource: src/core/utils/gif.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/utils/gif.ts
     id: gif-utils
 generated:
   by: human:maintainer

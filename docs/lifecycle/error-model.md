@@ -3,13 +3,13 @@ type: Concept
 title: Error Handling Model
 description: Error kinds, propagation flow, and recoverable versus fatal semantics.
 tags: [lifecycle, errors, model]
-resource: src/core/models/errors/_ErrorBase.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/_ErrorBase.ts
 sources:
-  - resource: src/core/models/errors/_ErrorBase.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/_ErrorBase.ts
     id: error-base
-  - resource: src/stores/errorStore.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/stores/errorStore.ts
     id: error-store
-  - resource: src/stores/convertStore.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/stores/convertStore.ts
     id: convert-errors
 generated:
   by: human:maintainer

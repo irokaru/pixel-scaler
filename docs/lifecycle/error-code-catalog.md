@@ -3,17 +3,17 @@ type: Reference
 title: Error Code → i18n Key Catalog
 description: Every error kind and code mapped to its user-facing i18n key.
 tags: [lifecycle, errors, i18n, catalog]
-resource: src/core/models/errors/InputError.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/InputError.ts
 sources:
-  - resource: src/core/models/errors/InputError.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/InputError.ts
     id: input-errors
-  - resource: src/core/models/errors/FileError.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/FileError.ts
     id: file-errors
-  - resource: src/core/models/errors/ScaleError.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/ScaleError.ts
     id: scale-errors
-  - resource: src/core/models/errors/UnknownError.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/models/errors/UnknownError.ts
     id: unknown-errors
-  - resource: src/core/config/i18n/en.json
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/config/i18n/en.json
     id: error-messages
 generated:
   by: human:maintainer

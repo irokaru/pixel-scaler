@@ -3,15 +3,15 @@ type: Guide
 title: Entry & Convert Lifecycle
 description: How an image flows from file input through scaling to download or ZIP.
 tags: [lifecycle, entry, convert, download]
-resource: src/core/services/image/convertService.ts
+resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/image/convertService.ts
 sources:
-  - resource: src/core/services/image/entryService.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/image/entryService.ts
     id: entry-service
-  - resource: src/core/services/image/convertService.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/core/services/image/convertService.ts
     id: convert-service
-  - resource: src/stores/inputImageStore.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/stores/inputImageStore.ts
     id: input-store
-  - resource: src/stores/convertStore.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/src/stores/convertStore.ts
     id: convert-store
 generated:
   by: human:maintainer

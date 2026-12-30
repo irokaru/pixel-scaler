@@ -3,11 +3,11 @@ type: Reference
 title: Engineering Conventions
 description: Lookup for TypeScript, Vue, testing, comment, and git conventions.
 tags: [project, conventions, typescript, vue, testing, git]
-resource: AGENTS.md
+resource: https://github.com/irokaru/pixel-scaler/blob/main/AGENTS.md
 sources:
-  - resource: AGENTS.md
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/AGENTS.md
     id: agent-rules
-  - resource: vitest.config.ts
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/vitest.config.ts
     id: vitest-config
 generated:
   by: human:maintainer
