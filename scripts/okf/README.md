@@ -10,7 +10,7 @@ Vendored copy of the official Open Knowledge Format validator, used to validate 
   - `skills/okf-generate/scripts/validate.py` → `scripts/okf/validate.py`
   - `LICENSE.md` → `scripts/okf/LICENSE.md`
 - OKF spec version: v0.3
-- SHA256 of `scripts/okf/validate.py` (with local patches): `9bc5f3825ceb7295a0bd03dcaac25af102a62a742d7f981ca0c6d7dcced3701c`
+- SHA256 of `scripts/okf/validate.py` (with local patches): `8498c8ee8b3c2499f28f8b0669243fafe585bdb67092dcaca283ee471d865550`
 
 ## Local modifications
 
@@ -20,6 +20,7 @@ Vendored copy of the official Open Knowledge Format validator, used to validate 
 - YAML frontmatter uses YAML 1.2 core scalar resolution (`on`/`yes` stay strings; `true` stays boolean; `0o` integers supported).
 - Markdown fence scanners track the opening delimiter length and character.
 - Non-string path fields and root license values emit a warning instead of being ignored.
+- YAML construction errors (for example invalid `!!int` values or sequence-valued mapping keys) are reported as invalid YAML instead of aborting the run.
 
 Regression tests live in `scripts/okf/test_validate.py`:
 

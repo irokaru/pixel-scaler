@@ -83,6 +83,17 @@ class FenceTests(unittest.TestCase):
         self.assertEqual(validate.computation_fences(body), 1)
 
 
+class FrontmatterTests(unittest.TestCase):
+    def test_malformed_yaml_returns_invalid_state(self):
+        for frontmatter in (
+            "type: Concept\nx-count: !!int abc\n",
+            "type: Concept\n? [a, b]\n: value\n",
+        ):
+            with self.subTest(frontmatter=frontmatter):
+                state, _, _, _ = validate.split_frontmatter(f"---\n{frontmatter}---\n\n# Bad\n")
+                self.assertTrue(state.startswith("invalid YAML"))
+
+
 class PathFieldTests(unittest.TestCase):
     def test_non_string_path_fields_warn(self):
         with tempfile.TemporaryDirectory() as tmp:
