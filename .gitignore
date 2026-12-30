@@ -34,3 +34,6 @@ tests/unit/**/__screenshots__/*
 # agent working directories
 .ai/
 .opencode/
+
+# Python
+__pycache__/

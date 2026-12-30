@@ -10,7 +10,22 @@ Vendored copy of the official Open Knowledge Format validator, used to validate 
   - `skills/okf-generate/scripts/validate.py` → `scripts/okf/validate.py`
   - `LICENSE.md` → `scripts/okf/LICENSE.md`
 - OKF spec version: v0.3
-- SHA256 of `scripts/okf/validate.py`: `7f92df7d6a2118a5b7e5c388aa97de48f6ad31b942abc9e2fc7d344830661f49`
+- SHA256 of `scripts/okf/validate.py` (with local patches): `9bc5f3825ceb7295a0bd03dcaac25af102a62a742d7f981ca0c6d7dcced3701c`
+
+## Local modifications
+
+`scripts/okf/validate.py` starts from the upstream file above and adds these fixes:
+
+- SPDX license expressions accept parenthesized groups and `DocumentRef`/`LicenseRef` tokens.
+- YAML frontmatter uses YAML 1.2 core scalar resolution (`on`/`yes` stay strings; `true` stays boolean; `0o` integers supported).
+- Markdown fence scanners track the opening delimiter length and character.
+- Non-string path fields and root license values emit a warning instead of being ignored.
+
+Regression tests live in `scripts/okf/test_validate.py`:
+
+```sh
+python3 scripts/okf/test_validate.py
+```
 
 ## Setup
 
@@ -36,7 +51,7 @@ python3 scripts/okf/validate.py docs --strict
 
 ## Updating
 
-When OKF releases a new spec or validator version, update the pinned commit SHA and re-copy `validate.py` and `LICENSE.md` from upstream in an explicit PR, then update the SHA256 above. Do not fetch the latest version from the network at runtime.
+When OKF releases a new spec or validator version, update the pinned commit SHA and re-copy `validate.py` and `LICENSE.md` from upstream in an explicit PR, re-apply or drop the local modifications, then update the SHA256 above. Run `python3 scripts/okf/test_validate.py` and `bun run docs:validate`. Do not fetch the latest version from the network at runtime.
 
 ## License
 

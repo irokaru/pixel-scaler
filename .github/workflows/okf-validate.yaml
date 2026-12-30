@@ -23,5 +23,8 @@ jobs:
       - name: Install dependencies
         run: python3 -m pip install -r scripts/okf/requirements.txt
 
+      - name: Run validator tests
+        run: python3 scripts/okf/test_validate.py
+
       - name: Validate OKF docs
         run: python3 scripts/okf/validate.py docs --strict

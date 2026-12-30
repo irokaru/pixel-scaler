@@ -13,6 +13,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# Modified locally on 2026-12-30; see scripts/okf/README.md for patch notes.
+
 """Check an OKF v0.3 bundle for conformance and field shape.
 
 Errors are conformance failures under SPEC.md section 11.1. Warnings are
@@ -52,7 +54,7 @@ STATUSES = ("draft", "stable", "deprecated")
 DATETIME_RE = re.compile(r"^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(\.\d+)?([Zz]|[+-]\d{2}:\d{2})$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ACTOR_RE = re.compile(r"^([^\s/:]+/\S+|[A-Za-z][A-Za-z0-9+.-]*:\S+)$")
-SPDX_RE = re.compile(r"^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$")
+SPDX_TOKEN_RE = re.compile(r"\(|\)|[A-Za-z0-9.+:-]+")
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 FOOTNOTE_RE = re.compile(r"\[\^([^\]\s]+)\]")
 INLINE_CODE_RE = re.compile(r"`[^`]*`")
@@ -74,11 +76,12 @@ class DuplicateKeyError(Exception):
 
 
 class _Loader(yaml.SafeLoader):
-    """SafeLoader that keeps timestamps as text and refuses duplicate keys.
+    """SafeLoader with YAML 1.2 core scalars and duplicate-key rejection.
 
     PyYAML follows YAML 1.1 and turns 2026-06-30T14:00:00Z into a datetime,
-    which hides the form that the author wrote. Section 4 also forbids
-    duplicate keys, which PyYAML would otherwise accept silently.
+    which hides the form that the author wrote, and treats words such as
+    "on" and "yes" as booleans. Section 4 requires YAML 1.2 core schema and
+    forbids duplicate keys, which PyYAML would otherwise accept silently.
     """
 
     def construct_mapping(self, node, deep=False):
@@ -91,10 +94,47 @@ class _Loader(yaml.SafeLoader):
         return super().construct_mapping(node, deep=deep)
 
 
+def _construct_yaml_int(loader, node):
+    value = loader.construct_scalar(node).replace("_", "")
+    sign = -1 if value.startswith("-") else 1
+    unsigned = value[1:] if value.startswith(("-", "+")) else value
+    if unsigned.startswith("0b"):
+        return sign * int(unsigned[2:], 2)
+    if unsigned.startswith("0o"):
+        return sign * int(unsigned[2:], 8)
+    if unsigned.startswith("0x"):
+        return sign * int(unsigned[2:], 16)
+    return sign * int(unsigned)
+
+
+_Loader.add_constructor("tag:yaml.org,2002:int", _construct_yaml_int)
+
+_YAML12_BOOL = re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$")
+_YAML12_INT = re.compile(r"^(?:[-+]?(?:[0-9]+)|0o[0-7]+|0x[0-9a-fA-F]+)$")
+_YAML12_FLOAT = re.compile(
+    r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?"
+    r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
+)
 _Loader.yaml_implicit_resolvers = {
-    ch: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+    ch: [
+        (tag, rx)
+        for tag, rx in resolvers
+        if tag
+        not in {
+            "tag:yaml.org,2002:timestamp",
+            "tag:yaml.org,2002:bool",
+            "tag:yaml.org,2002:int",
+            "tag:yaml.org,2002:float",
+        }
+    ]
     for ch, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
 }
+for _ch in "tTfF":
+    _Loader.yaml_implicit_resolvers.setdefault(_ch, []).append(("tag:yaml.org,2002:bool", _YAML12_BOOL))
+for _ch in "-+0123456789":
+    _Loader.yaml_implicit_resolvers.setdefault(_ch, []).append(("tag:yaml.org,2002:int", _YAML12_INT))
+    _Loader.yaml_implicit_resolvers.setdefault(_ch, []).append(("tag:yaml.org,2002:float", _YAML12_FLOAT))
+_Loader.yaml_implicit_resolvers.setdefault(".", []).append(("tag:yaml.org,2002:float", _YAML12_FLOAT))
 
 
 @dataclass
@@ -133,6 +173,54 @@ def parse_timestamp(value: Any) -> datetime | None:
     return None
 
 
+def is_spdx_expression(value: str) -> bool:
+    """Check an SPDX license expression, including parenthesized groups."""
+    tokens = []
+    pos = 0
+    for match in SPDX_TOKEN_RE.finditer(value):
+        if value[pos:match.start()].strip():
+            return False
+        tokens.append(match.group(0))
+        pos = match.end()
+    if value[pos:].strip() or not tokens:
+        return False
+
+    index = 0
+
+    def parse_term() -> bool:
+        nonlocal index
+        if index >= len(tokens):
+            return False
+        token = tokens[index]
+        if token == "(":
+            index += 1
+            if not parse_expression() or index >= len(tokens) or tokens[index] != ")":
+                return False
+            index += 1
+            return True
+        if token in ("AND", "OR", "WITH", ")") or not re.search(r"[A-Za-z0-9]", token):
+            return False
+        index += 1
+        if index < len(tokens) and tokens[index] == "WITH":
+            index += 1
+            if index >= len(tokens) or tokens[index] in ("AND", "OR", "WITH", "(", ")"):
+                return False
+            index += 1
+        return True
+
+    def parse_expression() -> bool:
+        nonlocal index
+        if not parse_term():
+            return False
+        while index < len(tokens) and tokens[index] in ("AND", "OR"):
+            index += 1
+            if not parse_term():
+                return False
+        return True
+
+    return parse_expression() and index == len(tokens)
+
+
 def split_frontmatter(text: str) -> tuple[str, dict, str, int]:
     """Return (state, frontmatter, body, first body line number).
 
@@ -165,16 +253,35 @@ def starts_with_frontmatter(text: str) -> bool:
     return bool(lines) and lines[0].rstrip("\r") == "---"
 
 
+def _opening_fence(stripped: str) -> tuple[str, int] | None:
+    if stripped.startswith("```"):
+        char = "`"
+    elif stripped.startswith("~~~"):
+        char = "~"
+    else:
+        return None
+    length = len(stripped) - len(stripped.lstrip(char))
+    return char, length
+
+
+def _is_closing_fence(stripped: str, fence: tuple[str, int]) -> bool:
+    char, length = fence
+    run = len(stripped) - len(stripped.lstrip(char))
+    return run >= length and not stripped[run:].strip(" \t")
+
+
 def prose_lines(body: str):
     """Yield (offset, line) for body lines outside fenced and indented code."""
     fence = None
     for offset, line in enumerate(body.splitlines()):
         stripped = line.lstrip()
-        if fence is None and stripped.startswith(("```", "~~~")):
-            fence = stripped[:3]
-            continue
-        if fence is not None:
-            if stripped.startswith(fence):
+        if fence is None:
+            opener = _opening_fence(stripped)
+            if opener is not None:
+                fence = opener
+                continue
+        else:
+            if _is_closing_fence(stripped, fence):
                 fence = None
             continue
         if line.startswith(("    ", "\t")):
@@ -194,11 +301,12 @@ def computation_fences(body: str) -> int:
     for line in body.splitlines():
         stripped = line.lstrip()
         if fence is not None:
-            if stripped.startswith(fence):
+            if _is_closing_fence(stripped, fence):
                 fence = None
             continue
-        if stripped.startswith(("```", "~~~")):
-            fence = stripped[:3]
+        opener = _opening_fence(stripped)
+        if opener is not None:
+            fence = opener
             if level is not None:
                 count += 1
             continue
@@ -309,12 +417,14 @@ class Checker:
         elif not isinstance(version, str):
             self.warn(path, 1, "W117", f'quote okf_version as a string, for example "0.3" (section 8.1); found {version!r}')
         license_value = meta.get("license")
-        if (
-            isinstance(license_value, str)
-            and not SPDX_RE.match(license_value)
-            and self.resolve_path(path, license_value, field=True)[0] == "missing"
-        ):
-            self.warn(path, 1, "W116", f"license {license_value!r} is not an SPDX expression or a file in the bundle (section 8.1)")
+        if not blank(license_value):
+            if not isinstance(license_value, str):
+                self.warn(path, 1, "W117", f"license must be an SPDX expression or path string (section 8.1); found {license_value!r}")
+            elif (
+                not is_spdx_expression(license_value)
+                and self.resolve_path(path, license_value, field=True)[0] == "missing"
+            ):
+                self.warn(path, 1, "W116", f"license {license_value!r} is not an SPDX expression or a file in the bundle (section 8.1)")
 
     def check_log(self, path: Path, text: str) -> None:
         if starts_with_frontmatter(text):
@@ -443,7 +553,7 @@ class Checker:
             if not blank(entry.get("usage_count")) and blank(shared_window) and blank(entry.get("usage_window")):
                 self.warn(path, 1, "W109", f"{field}.usage_count needs a usage_window that gives its period (section 5.1)")
             resource = entry.get("resource")
-            if isinstance(resource, str) and not re.search(r"\s", resource):
+            if not (isinstance(resource, str) and re.search(r"\s", resource)):
                 self.check_path_field(path, f"{field}.resource", resource)
         return ids
 
@@ -522,6 +632,7 @@ class Checker:
 
     def check_path_field(self, path: Path, field: str, value: Any) -> None:
         if not isinstance(value, str):
+            self.warn(path, 1, "W116", f"{field} must be a path string (section 6.2); found {value!r}")
             return
         kind, _ = self.resolve_path(path, value, field=True)
         if kind == "missing":
