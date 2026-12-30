@@ -238,7 +238,7 @@ def split_frontmatter(text: str) -> tuple[str, dict, str, int]:
                 meta = yaml.load(block, Loader=_Loader)
             except DuplicateKeyError as exc:
                 return f"duplicate:{exc.line + 1}:{exc.key}", {}, body, index + 2
-            except (yaml.YAMLError, ValueError, TypeError) as exc:
+            except Exception as exc:  # PyYAML constructors raise various errors on malformed tags.
                 detail = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
                 return f"invalid YAML ({detail})", {}, body, index + 2
             if meta is None:

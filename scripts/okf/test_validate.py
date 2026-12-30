@@ -88,6 +88,9 @@ class FrontmatterTests(unittest.TestCase):
         for frontmatter in (
             "type: Concept\nx-count: !!int abc\n",
             "type: Concept\n? [a, b]\n: value\n",
+            "type: Concept\nx-bool: !!bool maybe\n",
+            "type: Concept\nx-timestamp: !!timestamp nonsense\n",
+            'type: Concept\nx-float: !!float ""\n',
         ):
             with self.subTest(frontmatter=frontmatter):
                 state, _, _, _ = validate.split_frontmatter(f"---\n{frontmatter}---\n\n# Bad\n")

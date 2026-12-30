@@ -10,7 +10,7 @@ Vendored copy of the official Open Knowledge Format validator, used to validate 
   - `skills/okf-generate/scripts/validate.py` → `scripts/okf/validate.py`
   - `LICENSE.md` → `scripts/okf/LICENSE.md`
 - OKF spec version: v0.3
-- SHA256 of `scripts/okf/validate.py` (with local patches): `8498c8ee8b3c2499f28f8b0669243fafe585bdb67092dcaca283ee471d865550`
+- SHA256 of `scripts/okf/validate.py` (with local patches): `96ff0e72c71b410686db31f38cc2ddefaa0a56928ae2476b48ed5373d944735f`
 
 ## Local modifications
 
