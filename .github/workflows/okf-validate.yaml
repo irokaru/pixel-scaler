@@ -1,0 +1,30 @@
+name: OKF Docs Validation
+
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'scripts/okf/**'
+      - '.github/workflows/okf-validate.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python3 -m pip install -r scripts/okf/requirements.txt
+
+      - name: Run validator tests
+        run: python3 scripts/okf/test_validate.py
+
+      - name: Validate OKF docs
+        run: python3 scripts/okf/validate.py docs --strict
