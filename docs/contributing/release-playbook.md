@@ -40,7 +40,7 @@ Every push to `main` that passes tests and e2e builds and deploys the PWA to `gh
 ## Gotchas
 
 * CI compares only `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, and runs only on push to `main`, not in PR checks; a stale version in `src-tauri/Cargo.lock` passes silently, so update it by hand.
-* If the tag already exists, Release creation and the Release Build are skipped, so re-merging the same version does not retry. Do not delete an existing tag or Release to reuse a version; bump to a new version instead.
+* If the tag already exists, Release creation and the Release Build are skipped, so re-merging the same version does not retry. Do not delete an existing tag or Release to reuse a version; bump to a new version instead. If Release Build fails after the Release is created, re-run the failed matrix job in the original Actions run (re-runs use the original commit and are available for 30 days). If a code or workflow fix is needed, release a new version and mark the old Release as incomplete in its release notes.
 
 ## References
 
