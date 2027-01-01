@@ -41,7 +41,7 @@ Every push to `main` that passes tests and e2e builds and deploys the PWA to `gh
 
 * CI compares only `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, and runs only on push to `main`, not in PR checks; a stale version in `src-tauri/Cargo.lock` passes silently, so update it by hand.
 * If the tag already exists, Release creation and the Release Build are skipped, so re-merging the same version does not retry. For an already published Release, choose a new version instead.
-* To retry a failed release attempt, delete its tag and Release first. Re-run that release's Test and Deploy run to recreate the Release with its PR-body notes and trigger the build, or push the tag directly to run only Release Build (with empty release notes). Re-running an older run also deploys its commit to `gh-pages`, so afterward re-run the latest Test and Deploy run on `main` to restore the current PWA.
+* To retry a failed release attempt, record the tag's commit (`git rev-list -n 1 X.Y.Z`) before deleting the tag and Release. Re-run the release's Test and Deploy workflow with **Re-run all jobs** to recreate the Release with its PR-body notes and trigger the build. To run only Release Build instead, recreate the tag at that commit (`git tag X.Y.Z <commit>`), push it, and note that the Release will have empty release notes. Re-running an older Test and Deploy run also deploys its commit to `gh-pages`, so afterward re-run the latest Test and Deploy run on `main` to restore the current PWA.
 
 ## References
 
