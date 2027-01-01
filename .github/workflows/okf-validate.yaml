@@ -16,15 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          python-version: "3.12"
-
-      - name: Install dependencies
-        run: python3 -m pip install -r scripts/okf/requirements.txt
+          version: "0.14.0"
 
       - name: Run validator tests
-        run: python3 scripts/okf/test_validate.py
+        run: uv run --python 3.12.13 --with-requirements scripts/okf/requirements.txt python scripts/okf/test_validate.py
 
       - name: Validate OKF docs
-        run: python3 scripts/okf/validate.py docs --strict
+        run: uv run --python 3.12.13 --with-requirements scripts/okf/requirements.txt python scripts/okf/validate.py docs --strict

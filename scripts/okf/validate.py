@@ -47,7 +47,7 @@ from typing import Any
 try:
     import yaml
 except ImportError:
-    print("validate.py needs PyYAML. Install it with: pip install pyyaml", file=sys.stderr)
+    print("validate.py needs PyYAML. See scripts/okf/README.md.", file=sys.stderr)
     sys.exit(2)
 
 STATUSES = ("draft", "stable", "deprecated")

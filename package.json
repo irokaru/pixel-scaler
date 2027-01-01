@@ -25,7 +25,7 @@
     "test:e2e": "playwright test",
     "lint-staged": "lint-staged",
     "lint": "eslint . --max-warnings 0",
-    "docs:validate": "python3 scripts/okf/validate.py docs --strict",
+    "docs:validate": "uv run --python 3.12.13 --with-requirements scripts/okf/requirements.txt python scripts/okf/validate.py docs --strict",
     "tauri": "tauri",
     "prepare": "test -d .husky && husky || echo 'Skipping husky'"
   },
