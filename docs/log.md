@@ -1,5 +1,9 @@
 # Bundle Log
 
+## 2026-12-31
+
+**Addition**: Added the Release Playbook (`contributing/release-playbook.md`) covering version bump, Release and tag creation, Tauri build matrix, and PWA deploy.
+
 ## 2026-12-30
 
 **Update**: Migrated bundle from OKF v0.2 to v0.3. Updated `okf_version`, added bundle metadata, and rewrote path fields to absolute repository URLs for the code facts.
