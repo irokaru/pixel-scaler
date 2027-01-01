@@ -1,0 +1,48 @@
+---
+type: Playbook
+title: Release Playbook
+description: Step-by-step workflow for releasing a new version across Tauri builds and the PWA.
+tags: [contributing, release, ci, tauri]
+resource: https://github.com/irokaru/pixel-scaler/blob/main/.github/workflows/test-and-deploy.yaml
+sources:
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/.github/workflows/test-and-deploy.yaml
+    id: test-and-deploy-workflow
+  - resource: https://github.com/irokaru/pixel-scaler/blob/main/.github/workflows/release-build.yaml
+    id: release-build-workflow
+generated:
+  by: human:maintainer
+  at: 2026-12-31T00:00:00Z
+status: stable
+---
+
+# Release Playbook
+
+## Background
+
+Every push to `main` that passes tests and e2e builds and deploys the PWA to `gh-pages`. When the pushed commit carries a version without an existing tag, `.github/workflows/test-and-deploy.yaml` creates the tag and GitHub Release, then `.github/workflows/release-build.yaml` builds and uploads the Tauri bundles for macOS (Apple Silicon and Intel), Linux, and Windows. `.github/workflows/release-build.yaml` also runs when a plain `X.Y.Z` tag is pushed directly.
+
+## Workflow
+
+1. Pick the next semantic version as a bare `X.Y.Z` string with no `v` prefix.
+2. Update the version in all four files:
+
+   | File | Location |
+   | --- | --- |
+   | `package.json` | top-level `version` |
+   | `src-tauri/tauri.conf.json` | top-level `version` |
+   | `src-tauri/Cargo.toml` | `[package]` `version` |
+   | `src-tauri/Cargo.lock` | `version` under `[[package]] name = "pixel-scaler"` |
+
+3. Open a PR, conventionally titled `chore: bump version to X.Y.Z`. The PR body becomes the `## What's Changed` section of the release notes (falling back to `* Version X.Y.Z` if empty), followed by GitHub's generated `## Merged Pull Requests` list.
+4. Merge the PR to `main`. `.github/workflows/test-and-deploy.yaml` checks that `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml` agree; if the tag does not exist, it creates the tag and GitHub Release and triggers `.github/workflows/release-build.yaml`.
+5. Verify the GitHub Release has the macOS (Apple Silicon), macOS (Intel), Linux, and Windows assets plus the Windows ZIP (`PiXel.ScaLer_<version>-x64_windows.zip`), and that the PWA is updated on `gh-pages`.
+
+## Gotchas
+
+* CI compares only `package.json`, `src-tauri/tauri.conf.json`, and `src-tauri/Cargo.toml`, and runs only on push to `main`, not in PR checks; a stale version in `src-tauri/Cargo.lock` passes silently, so update it by hand.
+* If the tag already exists, Release creation and the Release Build are skipped, so re-merging the same version does not retry. Do not delete an existing tag or Release to reuse a version; bump to a new version instead. If Release Build fails after the Release is created, re-run the failed matrix job in the original Actions run (re-runs use the original commit and are available for 30 days). If a code or workflow fix is needed, release a new version and mark the old Release as incomplete in its release notes.
+
+## References
+
+* `.github/workflows/test-and-deploy.yaml` — version check, Release and tag creation, PWA deploy
+* `.github/workflows/release-build.yaml` — Tauri build matrix and Windows ZIP upload

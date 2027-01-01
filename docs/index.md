@@ -14,6 +14,7 @@ license: MIT
 * [Error Code → i18n Key Catalog](lifecycle/error-code-catalog.md) - every error code mapped to its i18n key
 * [Theme Contribution Playbook](contributing/theme-playbook.md) - how to add a theme
 * [i18n Contribution Playbook](contributing/i18n-playbook.md) - how to add a locale
+* [Release Playbook](contributing/release-playbook.md) - version bump, tag, Release build, and PWA deploy flow
 * [Build Targets & Environment Matrix](contributing/build-targets.md) - PWA / Tauri / standalone env matrix
 * [Project Architecture](project/architecture.md) - layer model, dependency direction, src/core boundary, key directories
 * [Engineering Conventions](project/conventions.md) - TypeScript / Vue / testing / comments / git conventions
