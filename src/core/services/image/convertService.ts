@@ -1,6 +1,7 @@
 import { ScaleMode } from "@/constants/form";
 import { cleanEdge, nearestNeighbor, xBR } from "@/core/algorithm";
 import { InputError } from "@/core/models/errors/InputError";
+import { ScaleError } from "@/core/models/errors/ScaleError";
 import type { GifFrame } from "@/core/types/gif";
 import { readFileAsDataUrl } from "@/core/utils/fileUtilities";
 import { encodeAsGif } from "@/core/utils/gif";
@@ -26,6 +27,9 @@ export const getScaleMethod = (mode: ScaleModeType): ScaleMethod => {
     [ScaleMode.Sharp]: cleanEdge,
     [ScaleMode.Nearest]: nearestNeighbor,
   };
+  if (!Object.hasOwn(scaleMethods, mode)) {
+    throw new ScaleError("unsupported-scale-mode", { scaleMode: mode });
+  }
   return scaleMethods[mode];
 };
 
