@@ -68,6 +68,7 @@
     "scale": {
       "invalid-image-size": "El tamaño de píxel ({originalPixelSize}px) no coincide con el tamaño real de la imagen",
       "unsupported-scale-size": "Escala inválida ({scaleSizePercent}%)",
+      "unsupported-scale-mode": "El modo de escalado ({scaleMode}) no es compatible. Elige otro modo.",
       "duplicate-image-and-settings": "Ya existe una conversión con esta imagen y configuración ({scaleSizePercent}%/{scaleMode})"
     },
     "unknown": {

@@ -39,21 +39,22 @@ Serialized errors use the key shape `error.<kind>.<code>` (see `CustomErrorBase.
 | `file` | `duplicate-image` | `error.file.duplicate-image` | global |
 | `scale` | `invalid-image-size` | `error.scale.invalid-image-size` | entry |
 | `scale` | `unsupported-scale-size` | `error.scale.unsupported-scale-size` | entry |
+| `scale` | `unsupported-scale-mode` | `error.scale.unsupported-scale-mode` | entry |
 | `scale` | `duplicate-image-and-settings` | `error.scale.duplicate-image-and-settings` | entry |
 | `unknown` | `unknown` | `error.unknown.unknown` | global |
 
 * Entry scope means the error is recorded on the entry during conversion (retryable); global scope means it goes to the global error store (dismissable). See [Error Handling Model](error-model.md).
-* All ten codes resolve in `en.json`; the other locales (`ja`, `cn`, `es`, `tr`) carry the same key shape.
+* All codes resolve in `en.json` and use the same keys in `ja`, `cn`, `es`, and `tr`.
 
 ## Gotchas
 
 * `invalid-image-size` exists under both `input` and `scale` — the full `error.<kind>.<code>` key disambiguates them. The `scale` code is thrown by both xBR and Sharp (cleanEdge) size validation.
-* Gap: no additional codes were found in code beyond the ten listed; if a new error class is added, this table must gain a row.
+* Add a row to this table for each new error code.
 
 ## References
 
 * `src/core/models/errors/InputError.ts` — the five input codes
 * `src/core/models/errors/FileError.ts` — the file code
-* `src/core/models/errors/ScaleError.ts` — the three scale codes
+* `src/core/models/errors/ScaleError.ts` — the scale codes
 * `src/core/models/errors/UnknownError.ts` — the unknown fallback
 * `src/core/config/i18n/en.json` — message strings for all keys

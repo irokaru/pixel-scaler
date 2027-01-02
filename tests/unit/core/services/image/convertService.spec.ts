@@ -3,6 +3,7 @@ vi.mock("@/core/models/InputImageData");
 import { ScaleMode } from "@/constants/form";
 import * as algorithm from "@/core/algorithm";
 import { InputError } from "@/core/models/errors/InputError";
+import { ScaleError } from "@/core/models/errors/ScaleError";
 import { createPSImageData } from "@/core/models/InputImageData";
 import {
   getScaleMethod,
@@ -10,6 +11,7 @@ import {
   isDuplicateEntry,
 } from "@/core/services/image/convertService";
 import type { AnimatedGifPSImageDataObject, ImageEntry } from "@/types/convert";
+import type { ScaleModeType } from "@/types/form";
 
 import { dummyImageEntry } from "../../../__mocks__/models/InputImageData";
 
@@ -35,6 +37,32 @@ describe("convertService", () => {
     beforeEach(() => {
       vi.clearAllMocks();
     });
+
+    test.each([
+      { scaleMode: "unknown", animated: false },
+      { scaleMode: "toString", animated: true },
+    ])(
+      "rejects unsupported mode $scaleMode with a ScaleError (animated: $animated)",
+      async ({ scaleMode, animated }) => {
+        const entry = await dummyImageEntry({
+          settings: { scaleMode: scaleMode as ScaleModeType },
+          image: animated
+            ? {
+                animated: true,
+                frames: [{ imageData: new ImageData(1, 1), delay: 100 }],
+              }
+            : { animated: false },
+        });
+
+        const result = convertImage(entry);
+
+        await expect(result).rejects.toBeInstanceOf(ScaleError);
+        await expect(result).rejects.toMatchObject({
+          code: "unsupported-scale-mode",
+          params: { scaleMode },
+        });
+      },
+    );
 
     test("converts image with correct scale method", async () => {
       const xBRMock = vi

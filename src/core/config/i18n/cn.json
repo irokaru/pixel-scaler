@@ -68,6 +68,7 @@
     "scale": {
       "invalid-image-size": "像素大小 ({originalPixelSize}px) 与图片尺寸不一致",
       "unsupported-scale-size": "无效的缩放比例 ({scaleSizePercent}%)",
+      "unsupported-scale-mode": "不支持此缩放模式（{scaleMode}）。请选择其他模式。",
       "duplicate-image-and-settings": "已存在相同图片及设置 ({scaleSizePercent}%/{scaleMode}) 的转换结果"
     },
     "unknown": {

@@ -68,6 +68,7 @@
     "scale": {
       "invalid-image-size": "ピクセルのサイズ({originalPixelSize}px)とピクチャのサイズが一致しません",
       "unsupported-scale-size": "変換サイズ({scaleSizePercent}%)が不正です",
+      "unsupported-scale-mode": "変換モード（{scaleMode}）はサポートされていません。別のモードを選択してください。",
       "duplicate-image-and-settings": "同じ画像と設定({scaleSizePercent}%/{scaleMode})の変換結果が既に存在します"
     },
     "unknown": {

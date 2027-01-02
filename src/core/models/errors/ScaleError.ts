@@ -3,6 +3,7 @@ import { CustomErrorBase } from "./_ErrorBase";
 type ScaleErrorCode =
   | "invalid-image-size"
   | "unsupported-scale-size"
+  | "unsupported-scale-mode"
   | "duplicate-image-and-settings";
 type ScaleErrorParameter = Record<
   ScaleErrorCode,
@@ -11,6 +12,7 @@ type ScaleErrorParameter = Record<
 interface ScaleErrorParameters extends ScaleErrorParameter {
   "invalid-image-size": { filename: string; originalPixelSize: number };
   "unsupported-scale-size": { scaleSizePercent: number };
+  "unsupported-scale-mode": { scaleMode: string };
   "duplicate-image-and-settings": {
     filename: string;
     scaleSizePercent: number;
